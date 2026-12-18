@@ -42,6 +42,7 @@ Despite the repository name, this is a lexicon pipeline, not an LLM one.
 ## 🏗️ Architecture
 
 ```mermaid
+%%{init: {"htmlLabels": false}}%%
 flowchart LR
     W(["✍️ 울다, 울상, 기쁘다"]):::input --> L{"📚 Exact lexicon lookup"}:::rule
     L -- "found" --> PC["➕➖ Polarity counts<br/>score 0 to 100"]:::rule
