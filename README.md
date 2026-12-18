@@ -1,4 +1,26 @@
-# Emotion keywords to a mood colour
+<div align="center">
+
+# 🎨 Mood Colour from Emotion Words
+
+### Pick a few emotion words and the diary calendar paints your day: a lexicon score and a colour
+
+<img src="https://img.shields.io/badge/Python-pandas-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python pandas"> <img src="https://img.shields.io/badge/Lexicon-emotion%20words-DB2777?style=for-the-badge" alt="Lexicon emotion words"> <img src="https://img.shields.io/badge/Hackathon-2024-F59E0B?style=for-the-badge" alt="Hackathon 2024">
+
+[Journey](docs/JOURNEY.md)
+
+</div>
+
+| 🎯 Problem | 🛠️ What I built | 📈 Result |
+|:--|:--|:--|
+| Mood apps ask for free text, which is hard to summarise, or a 1 to 5 rating, which says little | A lexicon scorer: emotion words to a 0 to 100 polarity score, a grey tone and an emotion-family colour, plus a script version that reports what it could not match | Works when users type dictionary forms<br>A behaviour check found **기뻤다, 기뻐서, 좋다** all shown as **sadness** in the original |
+
+| | |
+|---|---|
+| Context | Hackathon team project, July to August 2024 |
+| My role | Team member; this repository holds the scoring and colour notebook. The script version and the behaviour check were added in December 2026 |
+| Stack | Python, pandas, matplotlib |
+
+## 📌 Overview
 
 A hackathon prototype for a diary app: the user picks words that describe how they feel, and the app turns them into a mood score from 0 (all negative) to 100 (all positive), a grey tone for that score, and a colour for the dominant emotion (blue for sadness, yellow for joy, green for gratitude and so on).
 It works from a Korean emotion-word lexicon in which each word has a polarity and one of several emotion categories.
@@ -7,19 +29,36 @@ The repository name and the earlier README described an LLM pipeline (KeyBERT ke
 That code is not here and the number cannot be traced, so this README describes what the repository does contain: a **lexicon lookup**.
 A behaviour check of that lookup shows its main weakness: **any word not written exactly as in the lexicon is ignored, and an input with no known word is shown as sadness**.
 
-| | |
-|---|---|
-| Context | Hackathon team project, July to August 2024 |
-| My role | Team member; this repository holds the scoring and colour notebook. The script version and the behaviour check were added in December 2026 |
-| Stack | Python, pandas, matplotlib |
+## 💡 Why this exists
 
-## Why this project
+> 🗓️ *Tuesday: 기쁘다, 뿌듯하다. A warm yellow square on the calendar. Wednesday: 기뻤다. A blue one. Nothing sad happened on Wednesday.*
 
-Diary and mental-health apps ask users to describe their mood, but free text is hard to summarise and a single 1 to 5 rating says little.
-Choosing a few emotion words is easy for the user, and a lexicon from emotion-word research can map those words to a polarity and an emotion family without any training data.
-A colour is a quick, non-judgemental way to show the result back on a calendar.
+Diary and mental-health apps ask users to describe their mood, but free text is hard to summarise and a single rating says little. **Choosing a few emotion words is easy**, and a lexicon from emotion-word research can map them to a polarity and an emotion family without any training data. A colour is a quick, non-judgemental way to show the result back on a calendar.
 
-## Design decisions
+Despite the repository name, this is a lexicon pipeline, not an LLM one.
+
+**The question:** does a word list behave sensibly on the words people actually type?
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    W(["✍️ 울다, 울상, 기쁘다"]):::input --> L{"📚 Exact lexicon lookup"}:::rule
+    L -- "found" --> PC["➕➖ Polarity counts<br/>score 0 to 100"]:::rule
+    L -- "found" --> FC["🎭 Emotion family counts"]:::rule
+    L -- "not found" --> NM["❔ Reported as no match"]:::warn
+    PC --> G["⬜ Grey tone"]:::out
+    FC --> COL["🟦🟨 Family colour"]:::out
+    classDef input fill:#FFF3E0,stroke:#FB8C00,stroke-width:2px,color:#E65100
+    classDef ai fill:#EDE7F6,stroke:#7E57C2,stroke-width:2px,color:#4527A0
+    classDef rule fill:#E8F5E9,stroke:#43A047,stroke-width:2px,color:#1B5E20
+    classDef store fill:#E3F2FD,stroke:#1E88E5,stroke-width:2px,color:#0D47A1
+    classDef out fill:#FCE4EC,stroke:#D81B60,stroke-width:2px,color:#880E4F
+    classDef warn fill:#FFEBEE,stroke:#E53935,stroke-width:2px,color:#B71C1C
+    classDef hw fill:#ECEFF1,stroke:#546E7A,stroke-width:2px,color:#263238
+```
+
+## 🧭 Design decisions
 
 | Decision | Alternative we rejected | Why |
 |---|---|---|
@@ -28,18 +67,7 @@ A colour is a quick, non-judgemental way to show the result back on a calendar.
 | Score = (positive share minus negative share + 100) / 2, unknown words neutral | Positive share only | Mixed or unknown words should pull the score toward the middle |
 | One colour per emotion family, the family with the most words wins | Blend all colours | One clear colour reads better on a calendar |
 
-## How it works
-
-```mermaid
-flowchart LR
-    A["Words: 울다, 울상, 기쁘다"] --> B[Exact lookup<br/>in the lexicon]
-    B --> C[Polarity counts<br/>score 0 to 100]
-    C --> D[Grey tone]
-    B --> E[Category counts<br/>most frequent family]
-    E --> F[Family colour]
-```
-
-## Installation and usage
+## 🚀 Quick start
 
     pip install pandas openpyxl matplotlib
     python sentiment/emotion_score.py path/to/lexicon.xlsx "울다, 울상, 기쁘다"
@@ -48,7 +76,7 @@ flowchart LR
 The lexicon file (columns 단어, 감정범주, 감정분류) was built by the team from a published Korean emotion-word study and is not included.
 The original notebook is in `LLM model/`.
 
-## Evaluation
+## 📊 Evaluation
 
 There is no labelled set of diaries or mood ratings, so accuracy cannot be measured.
 What can be checked is how the rules behave on typical inputs.
@@ -70,13 +98,13 @@ What this shows:
 3. **Ties go to file order.** Two families with one word each are decided by their position in the file. The script reports the tie and blends the colours.
 4. **Unknown words dilute the score.** They count as neutral, so one negative word with two unknown words scores 33 rather than 0; whether that is right depends on the app, but the user is now told which words were not found.
 
-## What came next
+## 🔭 What came next
 
 1. Normalise input with a Korean morphological analyser (for example Kiwi or Okt) so that 기뻤다 and 기뻐서 map to 기쁘다.
 2. Offer the words as choices from the lexicon instead of free typing, which removes the matching problem for the keyword version.
 3. For free diary text, compare the lexicon with a pretrained Korean sentiment model on a small hand-labelled set, which is the evaluation the original 85 % claim would have needed.
 
-## Repository layout
+## 🗂️ Repository layout
 
 | Path | Contents |
 |---|---|
@@ -85,7 +113,7 @@ What this shows:
 | `eval/behaviour_check.py` | Rule behaviour on typical inputs, and its result file |
 | `docs/JOURNEY.md` | How the prototype developed |
 
-## What I learned
+## 🧠 What I learned
 
 A lexicon method is only as good as its matching, and in Korean matching means morphology.
 A default branch that never fires in a demo (no word found) decided what a real user would see most often.
