@@ -1,55 +1,91 @@
-## 💖 LLM-Based Sentiment Analysis & Happiness Index System  
-📅 Jul. 2024 – Aug. 2024  
-🎯 *Automated emotional feedback system using user-generated text*
+# Emotion keywords to a mood colour
 
----
+A hackathon prototype for a diary app: the user picks words that describe how they feel, and the app turns them into a mood score from 0 (all negative) to 100 (all positive), a grey tone for that score, and a colour for the dominant emotion (blue for sadness, yellow for joy, green for gratitude and so on).
+It works from a Korean emotion-word lexicon in which each word has a polarity and one of several emotion categories.
 
-### 🧩 Overview  
-- 사용자 일기 기반 **실시간 감정 분석 및 행복지수(Happiness Index)** 산출 시스템 구축  
-- KeyBERT + BERT 임베딩 + KMeans 군집화 → 감정 키워드를 `Purpose(P)` / `Health(H)` / `Education(E)` 영역으로 자동 분류  
-- 감정 분포 및 추이 시각화 + 색상 기반 감정 피드백 인터페이스 구현
+The repository name and the earlier README described an LLM pipeline (KeyBERT keywords, BERT embeddings, K-means into life areas) with 85 % accuracy.
+That code is not here and the number cannot be traced, so this README describes what the repository does contain: a **lexicon lookup**.
+A behaviour check of that lookup shows its main weakness: **any word not written exactly as in the lexicon is ignored, and an input with no known word is shown as sadness**.
 
----
+| | |
+|---|---|
+| Context | Hackathon team project, July to August 2024 |
+| My role | Team member; this repository holds the scoring and colour notebook. The script version and the behaviour check were added in December 2026 |
+| Stack | Python, pandas, matplotlib |
 
-### 🧠 Key Features  
-- **단어 길이별 빈도 분석**: 짧은 감정 키워드의 높은 빈도 → 전처리 및 임베딩 전략 개선  
-- **감정 카테고리 분포 분석**:  
-  - 긍정: 27.3%  
-  - 부정: 72.7% → 사용자의 감정 기록에서 부정 감정이 압도적 비율을 차지  
-- **자동 감정 영역 분류 정확도**: 85% 달성 (BERT 임베딩 + 의미기반 클러스터링)  
-- **LLM 기반 감성 해석 시스템 완성**: 기존 rule-based 방식 대비 높은 유연성과 정확도 확보  
-- **AI 윤리 및 사회 기여 인사이트 확보**: 사용자 정서 진단 및 피드백 기반 AI 서비스 설계 경험
+## Why this project
 
----
+Diary and mental-health apps ask users to describe their mood, but free text is hard to summarise and a single 1 to 5 rating says little.
+Choosing a few emotion words is easy for the user, and a lexicon from emotion-word research can map those words to a polarity and an emotion family without any training data.
+A colour is a quick, non-judgemental way to show the result back on a calendar.
 
-### ⚙️ Technical Stack
+## Design decisions
 
-- **Data & Preprocessing**: `Python`, `Pandas`, `NumPy`  
-- **NLP & AI Models**: `KeyBERT`, `BERT`, `Huggingface Transformers`, `KMeans`, `LLM`  
-- **Visualization**: 감정 키워드 추이, 긍부정 분포, 감정 색상 매핑  
+| Decision | Alternative we rejected | Why |
+|---|---|---|
+| User picks emotion words, separated by commas | Analyse free diary text | A hackathon prototype needs predictable input; free text needs morphological analysis |
+| Lexicon from published emotion-word research | Train a classifier | No labelled diaries; a research lexicon is ready and explainable |
+| Score = (positive share minus negative share + 100) / 2, unknown words neutral | Positive share only | Mixed or unknown words should pull the score toward the middle |
+| One colour per emotion family, the family with the most words wins | Blend all colours | One clear colour reads better on a calendar |
 
----
+## How it works
 
-### 🧪 System Architecture (Step-by-Step)
+```mermaid
+flowchart LR
+    A["Words: 울다, 울상, 기쁘다"] --> B[Exact lookup<br/>in the lexicon]
+    B --> C[Polarity counts<br/>score 0 to 100]
+    C --> D[Grey tone]
+    B --> E[Category counts<br/>most frequent family]
+    E --> F[Family colour]
+```
 
-1. **감정 키워드 기반 감성 분석 시스템 설계**  
-   - 감정 단어 사전 및 사용자 텍스트 전처리  
-   - 감정 비율 시각화 (긍정/부정)
+## Installation and usage
 
-2. **LLM 기반 임베딩 및 감정 의미 클러스터링**  
-   - KeyBERT로 키워드 추출 → BERT 임베딩 → KMeans로 3영역 분류  
-   - 각 영역에 가중치 부여 → 정량화된 행복지수 산출
+    pip install pandas openpyxl matplotlib
+    python sentiment/emotion_score.py path/to/lexicon.xlsx "울다, 울상, 기쁘다"
+    python eval/behaviour_check.py
 
-3. **정성 지표 분석 및 피드백 시스템 구현**  
-   - 감정 키워드 색상 시각화 및 감정 진단 프로토타입 개발  
-   - AI 피드백 메시지 제공 기능 포함
+The lexicon file (columns 단어, 감정범주, 감정분류) was built by the team from a published Korean emotion-word study and is not included.
+The original notebook is in `LLM model/`.
 
----
+## Evaluation
 
-### 🗂️ Data Summary
+There is no labelled set of diaries or mood ratings, so accuracy cannot be measured.
+What can be checked is how the rules behave on typical inputs.
+`eval/behaviour_check.py` runs the notebook's rule and the script version on a six-word stand-in lexicon with the same structure, sadness listed first as in the team's file:
 
-- 📚 데이터 유형: 감정 키워드, 분류 정보, 색상 정보  
-- 📌 출처: 논문 *"한국어 감정표현단어의 추출과 범주화"*, 감정 단어 사전 848개, 색상 매핑 41개  
-- 💡 분석 목적: 정량적 감정 피드백 제공 및 사용자의 정서 흐름 분석  
+| Input | Case | Score | Notebook shows | Script shows |
+|---|---|---|---|---|
+| 울다, 울상, 기쁘다 | clear majority | 33.3 | sadness | sadness |
+| 기쁘다, 뿌듯하다 | two positive families, one word each | 100 | joy | tie: joy and pride |
+| 기뻤다 | past tense of 기쁘다 | 50 | **sadness** | no match |
+| 기뻐서 | connective form of 기쁘다 | 50 | **sadness** | no match |
+| 좋다 | common word not in the lexicon | 50 | **sadness** | no match |
+| 울다, 좋다, 좋다 | one negative word, two unknown | 33.3 | sadness | sadness |
 
----
+What this shows:
+
+1. **Exact matching.** Korean verbs and adjectives change form (기쁘다, 기뻤다, 기뻐서), and the lexicon lists the dictionary form, so the lookup only works when the user types that form. A diary sentence would match almost nothing.
+2. **Silent default to sadness.** When nothing matches, every family count is zero and the notebook's `max` returns the first family in the file, sadness, so a happy word in the wrong form is displayed in blue. The script returns "no match" instead.
+3. **Ties go to file order.** Two families with one word each are decided by their position in the file. The script reports the tie and blends the colours.
+4. **Unknown words dilute the score.** They count as neutral, so one negative word with two unknown words scores 33 rather than 0; whether that is right depends on the app, but the user is now told which words were not found.
+
+## What came next
+
+1. Normalise input with a Korean morphological analyser (for example Kiwi or Okt) so that 기뻤다 and 기뻐서 map to 기쁘다.
+2. Offer the words as choices from the lexicon instead of free typing, which removes the matching problem for the keyword version.
+3. For free diary text, compare the lexicon with a pretrained Korean sentiment model on a small hand-labelled set, which is the evaluation the original 85 % claim would have needed.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `LLM model/color_print_detail 1.ipynb` | Original hackathon notebook: polarity score with grey tone, dominant family with colour |
+| `sentiment/emotion_score.py` | Script version with the two fixes (no-match and ties) |
+| `eval/behaviour_check.py` | Rule behaviour on typical inputs, and its result file |
+| `docs/JOURNEY.md` | How the prototype developed |
+
+## What I learned
+
+A lexicon method is only as good as its matching, and in Korean matching means morphology.
+A default branch that never fires in a demo (no word found) decided what a real user would see most often.

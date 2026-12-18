@@ -1,0 +1,7 @@
+input                 case                                        score  notebook shows  script shows
+울다, 울상, 기쁘다           clear majority                               33.3  슬픔과 애도          슬픔과 애도 (0, 0, 255)
+기쁘다, 뿌듯하다             two positive categories, one word each      100.0  기쁨과 행복          기쁨과 행복 / 자존감과 성취 (191, 127, 64)
+기뻤다                   past tense of 기쁘다                            50.0  슬픔과 애도          none 
+기뻐서                   connective form of 기쁘다                       50.0  슬픔과 애도          none 
+좋다                    common word not in the lexicon               50.0  슬픔과 애도          none 
+울다, 좋다, 좋다            one negative word, two unknown               33.3  슬픔과 애도          슬픔과 애도 (0, 0, 255)
